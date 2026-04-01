@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import AuthNav from '@/components/AuthNav'
 
 export const metadata: Metadata = {
   title: 'セミナー動画 → 施術マニュアル',
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   {item.label}
                 </a>
               ))}
+              <AuthNav />
             </nav>
           </div>
           {/* Mobile nav */}
@@ -45,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   {item.label}
                 </a>
               ))}
+              <AuthNav />
             </div>
           </nav>
         </header>

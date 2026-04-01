@@ -19,6 +19,18 @@ export default function LibraryPage() {
 
   const loadSeminars = async () => {
     setLoading(true)
+    // Try server first, fall back to IndexedDB
+    try {
+      const res = await fetch('/api/seminars')
+      if (res.ok) {
+        const data = await res.json()
+        if (data.seminars && data.seminars.length > 0) {
+          setSeminars(data.seminars)
+          setLoading(false)
+          return
+        }
+      }
+    } catch {}
     const all = await getAllSeminars()
     setSeminars(all)
     setLoading(false)
@@ -29,6 +41,17 @@ export default function LibraryPage() {
       await loadSeminars()
       return
     }
+    // Try server first
+    try {
+      const res = await fetch(`/api/seminars?q=${encodeURIComponent(query)}`)
+      if (res.ok) {
+        const data = await res.json()
+        if (data.seminars) {
+          setSeminars(data.seminars)
+          return
+        }
+      }
+    } catch {}
     const results = await searchSeminars(query)
     setSeminars(results)
   }
@@ -36,6 +59,8 @@ export default function LibraryPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('このセミナーデータを削除しますか？')) return
     await deleteSeminar(id)
+    // Also delete from server
+    try { await fetch(`/api/seminars/${id}`, { method: 'DELETE' }) } catch {}
     setSelected(null)
     await loadSeminars()
   }

@@ -165,6 +165,14 @@ export default function Home() {
         updatedAt: new Date().toISOString(),
       }
       await saveSeminar(entry)
+      // Sync to server if logged in
+      try {
+        await fetch('/api/seminars', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry),
+        })
+      } catch {}
       setSavedEntry(entry)
     } catch (e: any) {
       setError(e.message)

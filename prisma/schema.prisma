@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  seminars        Seminar[]
+  practiceRecords PracticeRecord[]
+  reminders       Reminder[]
+  voiceMemos      VoiceMemo[]
+
+  @@map("users")
+}
+
+model Seminar {
+  id         String   @id @default(uuid())
+  userId     String
+  title      String
+  field      String   @default("")
+  transcript String   @db.LongText
+  manual     String   @db.LongText
+  timestamps Json?
+  keyframes  Json?
+  tags       Json?
+  videoName  String   @default("")
+  videoSize  Int      @default(0)
+  shareId    String?  @unique
+  status     String   @default("completed")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  practiceRecords PracticeRecord[]
+  reminders       Reminder[]
+  voiceMemos      VoiceMemo[]
+
+  @@index([userId])
+  @@index([shareId])
+  @@map("seminars")
+}
+
+model PracticeRecord {
+  id         String   @id @default(uuid())
+  seminarId  String
+  userId     String
+  technique  String
+  confidence Int      @default(3)
+  notes      String   @db.Text
+  date       String
+  createdAt  DateTime @default(now())
+
+  seminar Seminar @relation(fields: [seminarId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([seminarId])
+  @@index([userId])
+  @@map("practice_records")
+}
+
+model Reminder {
+  id            String   @id @default(uuid())
+  seminarId     String
+  userId        String
+  seminarTitle  String
+  message       String
+  dueDate       String
+  completed     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  seminar Seminar @relation(fields: [seminarId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([seminarId])
+  @@index([userId])
+  @@map("reminders")
+}
+
+model VoiceMemo {
+  id           String   @id @default(uuid())
+  seminarId    String
+  userId       String
+  audioDataUrl String   @db.LongText
+  note         String   @db.Text
+  createdAt    DateTime @default(now())
+
+  seminar Seminar @relation(fields: [seminarId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([seminarId])
+  @@index([userId])
+  @@map("voice_memos")
+}
