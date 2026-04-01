@@ -11,7 +11,7 @@ export async function exportToPdf(entry: SeminarEntry): Promise<void> {
   try {
     const res = await fetch(fontUrl)
     const buf = await res.arrayBuffer()
-    const base64 = btoa(String.fromCharCode(...new Uint8Array(buf)))
+    const base64 = btoa(String.fromCharCode(...Array.from(new Uint8Array(buf))))
     doc.addFileToVFS('NotoSansJP-Regular.ttf', base64)
     doc.addFont('NotoSansJP-Regular.ttf', 'NotoSansJP', 'normal')
     doc.setFont('NotoSansJP')
